@@ -1,9 +1,11 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
+import { play } from '../arcade/sound'
 import { useGame } from '../game/GameContext'
 import { scheduleReview, today } from '../game/progress'
 import type { Lesson, Realm } from '../types'
 import { RealmTile } from './RealmTile'
 import { Icon } from './Icon'
+import { BossBar } from './BossBar'
 import { BuildsOn, WarmUp } from './Connections'
 import { Concept, Explain, Quiz } from './Steps'
 import { Visualizer } from './Visualizer'
@@ -17,6 +19,8 @@ export function LessonPlayer({ realm, lesson, onExit }: { realm: Realm; lesson: 
   const { p, update, award, breakCombo } = useGame()
   const [index, setIndex] = useState(() => Math.min(p.stepProgress[lesson.id] ?? 0, lesson.steps.length - 1))
   const [stepDone, setStepDone] = useState(false)
+  // Best run so far in this step, so a boss never heals when a later run does worse.
+  const [checkpointsPassed, setCheckpointsPassed] = useState(0)
   const [finished, setFinished] = useState(false)
   // Fresh starts open with a warm-up (resuming mid-lesson skips it).
   const [warm, setWarm] = useState(() => p.stepProgress[lesson.id] == null && !!lesson.uses?.length)
@@ -30,6 +34,7 @@ export function LessonPlayer({ realm, lesson, onExit }: { realm: Realm; lesson: 
     if (index + 1 < lesson.steps.length) {
       setIndex(index + 1)
       setStepDone(false)
+      setCheckpointsPassed(0)
       update((prev) => ({ ...prev, stepProgress: { ...prev.stepProgress, [lesson.id]: index + 1 } }))
       window.scrollTo({ top: 0 })
     } else finish()
@@ -38,6 +43,7 @@ export function LessonPlayer({ realm, lesson, onExit }: { realm: Realm; lesson: 
   function finish() {
     const first = !p.completed[lesson.id]
     setFinished(true)
+    if (lesson.boss) play('win')
     update((prev) => {
       const { [lesson.id]: _done, ...stepProgress } = prev.stepProgress
       void _done
@@ -60,7 +66,7 @@ export function LessonPlayer({ realm, lesson, onExit }: { realm: Realm; lesson: 
   if (finished) {
     return (
       <div className="lesson-done">
-        <Icon name={lesson.boss ? 'dragon' : 'trophy'} size={64} className="hero-icon" />
+        <Icon name={lesson.boss ? 'dragon' : 'trophy'} size={64} className={lesson.boss ? 'hero-icon is-slain' : 'hero-icon'} />
         <p className="eyebrow">{realm.name}</p>
         <h1>{lesson.boss ? 'Boss defeated' : 'Lesson complete'}</h1>
         <p className="muted">{lesson.title}</p>
@@ -115,6 +121,7 @@ export function LessonPlayer({ realm, lesson, onExit }: { realm: Realm; lesson: 
   return (
     <div className={`lesson ${workspace ? 'is-workspace' : ''}`}>
       <LessonBar realm={realm} lesson={lesson} index={index} onExit={onExit} />
+      {lesson.boss && <BossBar lesson={lesson} index={index} stepDone={stepDone} checkpointsPassed={checkpointsPassed} />}
 
       <div className="lesson-stage" key={key}>
         {step.kind === 'concept' && (
@@ -151,6 +158,7 @@ export function LessonPlayer({ realm, lesson, onExit }: { realm: Realm; lesson: 
             <CodeChallenge
               step={step}
               stepKey={key}
+              onProgress={(n) => setCheckpointsPassed((best) => Math.max(best, n))}
               onPass={({ usedHint, usedSolution }) => {
                 setStepDone(true)
                 if (usedSolution) {

@@ -6,6 +6,10 @@ It's designed for **20–30 minutes a day**, taking you from noob to job-ready o
 
 > Built for someone who started as a junior dev, leaned on AI from day one, and now wants to *actually understand* what's going on. The rule is simple: **no AI in the arena.**
 
+## Mini-games
+
+The **Play** tab has short games: Bug Hunt (find the bad line in AI-written code), Design Duel, Pixel Fixer, System Builder and a Daily Quest with a gem chest. Boss lessons have a health bar that drops with each checkpoint. The games live in `src/arcade/`; add rounds in `bugs.ts`, `duels.tsx`, `pixel.ts` and `system.ts`. `npm run validate` proves every bug breaks its request, every fix repairs it, and every System Builder mission can be won on budget.
+
 ## What a lesson looks like
 
 Every lesson mixes a few kinds of steps:

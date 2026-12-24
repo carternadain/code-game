@@ -72,10 +72,13 @@ export function CodeChallenge({
   step,
   stepKey,
   onPass,
+  onProgress,
 }: {
   step: CodeStep
   stepKey: string
   onPass: (info: { usedHint: boolean; usedSolution: boolean }) => void
+  /** Called after every run with how many checkpoints passed. */
+  onProgress?: (passed: number) => void
 }) {
   const { p, update } = useGame()
   const [code, setCode] = useState(() => p.drafts[stepKey] ?? step.starter)
@@ -123,6 +126,7 @@ export function CodeChallenge({
       else if (step.lang === 'python') r = await runPython(code, step.tests)
       else r = await runSql(code, step.setup ?? '', step.tests, step.solution)
       setResult(r)
+      onProgress?.(r.error ? 0 : r.tests.filter((t) => t.pass).length)
       const ok = !r.error && r.tests.length > 0 && r.tests.every((t) => t.pass)
       if (ok && !passed) {
         setPassed(true)

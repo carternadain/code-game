@@ -25,6 +25,8 @@ export interface Progress {
   drafts: Record<string, string>
   /** Day of the last exported backup file. */
   lastBackup?: string
+  /** Mini-games: what you've cleared, best scores, and today's chest. */
+  arcade: { cleared: string[]; best: Record<string, number>; daily?: { day: string; score: number; gems: number } }
   stats: { codePasses: number; noHintPasses: number; langsPassed: string[]; bossesBeaten: number; quizRight: number }
 }
 
@@ -52,6 +54,7 @@ export const initialProgress = (): Progress => ({
   achievements: [],
   journal: {},
   drafts: {},
+  arcade: { cleared: [], best: {} },
   stats: { codePasses: 0, noHintPasses: 0, langsPassed: [], bossesBeaten: 0, quizRight: 0 },
 })
 
@@ -161,6 +164,27 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'boss-5', icon: '⚔️', name: 'Dragon Hunter', desc: 'Defeat 5 realm bosses', check: (p) => p.stats.bossesBeaten >= 5 },
   { id: 'feynman', icon: '🎓', name: 'Feynman Mode', desc: 'Explain 5 concepts in your own words', check: (p) => Object.keys(p.journal).length >= 5 },
   { id: 'quiz-50', icon: '🎯', name: 'Sharpshooter', desc: 'Answer 50 quiz questions right', check: (p) => p.stats.quizRight >= 50 },
+  {
+    id: 'bugs-10',
+    icon: '🐛',
+    name: 'Bug Hunter',
+    desc: 'Catch 10 different bugs in Bug Hunt',
+    check: (p) => p.arcade.cleared.filter((x) => x.startsWith('bug:')).length >= 10,
+  },
+  {
+    id: 'duels-10',
+    icon: '👁️',
+    name: 'Good Eye',
+    desc: 'Win 10 different Design Duels',
+    check: (p) => p.arcade.cleared.filter((x) => x.startsWith('duel:')).length >= 10,
+  },
+  {
+    id: 'system-5',
+    icon: '🏗️',
+    name: 'It Held!',
+    desc: 'Win 5 System Builder missions',
+    check: (p) => p.arcade.cleared.filter((x) => x.startsWith('system:')).length >= 5,
+  },
   { id: 'level-5', icon: '⭐', name: 'Junior Dev', desc: 'Reach level 6', check: (p) => levelFor(p.xp) >= 6 },
   { id: 'level-10', icon: '🌟', name: 'Mid-Level', desc: 'Reach level 12', check: (p) => levelFor(p.xp) >= 12 },
 ]

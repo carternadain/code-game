@@ -15,6 +15,9 @@ import vm from 'node:vm'
 import initSqlJs from 'sql.js'
 import { transform } from 'sucrase'
 import { ALL_LESSONS } from '../src/content'
+import { BUGS } from '../src/arcade/bugs'
+import { PIXEL_LEVELS, levelScore } from '../src/arcade/pixel'
+import { MISSIONS, PARTS, costOf, emptyBuild, simulate, type Build } from '../src/arcade/system'
 import { checkpointNames, splitPythonTests } from '../src/engine/checkpoints'
 import { HARNESS } from '../src/engine/harness'
 import type { CodeStep } from '../src/types'
@@ -148,7 +151,51 @@ for (const { realm, lesson } of ALL_LESSONS) {
   }
 }
 
-console.log(`\nChecked ${ALL_LESSONS.length} lessons, ${checked} code challenges.`)
+// ---------- Mini-games ----------
+
+// Every bug must really break the request, and its fix must really repair it.
+const evalBug = async (code: string, check: string) => {
+  try {
+    return (await new Function(`return (async () => { ${code.replace(/^export /gm, '')}\n return (${check}) })()`)()) === true
+  } catch {
+    return false
+  }
+}
+for (const bug of BUGS) {
+  const at = `bug:${bug.id}`
+  const lines = bug.code.split('\n')
+  if (bug.lines.some((n) => !lines[n - 1]?.trim())) fail(at, 'points at a line that does not exist or is blank')
+  if (!bug.check) continue
+  const fixed = lines.map((l, i) => (i === bug.lines[0] - 1 ? bug.fix : l)).join('\n')
+  const log = console.log
+  console.log = () => {}
+  const [broken, repaired] = [await evalBug(bug.code, bug.check), await evalBug(fixed, bug.check)]
+  console.log = log
+  if (broken) fail(at, 'the "buggy" code passes its check')
+  if (!repaired) fail(at, 'the fix does not pass the check')
+}
+
+// Every System Builder mission must be winnable on budget, and not by just any design.
+for (const m of MISSIONS) {
+  let wins = 0
+  let tried = 0
+  const tryAll = (b: Build, rest: typeof PARTS) => {
+    if (costOf(b) > m.budget) return
+    if (!rest.length) {
+      tried++
+      if (!simulate(m, b).problems.length && !(m.crash && simulate(m, b, true).problems.length)) wins++
+      return
+    }
+    for (let n = 0; n <= rest[0].max; n++) tryAll({ ...b, [rest[0].id]: n }, rest.slice(1))
+  }
+  tryAll(emptyBuild(), PARTS)
+  if (!wins) fail(`mission:${m.id}`, 'cannot be won with this budget')
+  if (wins > tried / 4) fail(`mission:${m.id}`, `too easy: ${wins} of ${tried} designs win`)
+}
+for (const l of PIXEL_LEVELS) if (levelScore(l, l.start) > 60) fail(`pixel:${l.id}`, 'starts out nearly solved')
+
+console.log(`\nChecked ${BUGS.length} bugs, ${MISSIONS.length} missions, ${PIXEL_LEVELS.length} pixel levels.`)
+console.log(`Checked ${ALL_LESSONS.length} lessons, ${checked} code challenges.`)
 if (failures) {
   console.log(`${failures} problem(s).`)
   process.exit(1)

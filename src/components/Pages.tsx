@@ -51,6 +51,7 @@ export function Today() {
   const streak = liveStreak(p)
   const level = levelFor(p.xp)
   const lessonsDone = Object.keys(p.completed).length
+  const dailyDone = p.arcade.daily?.day === today()
   const goalPct = Math.min(100, (minutes / SESSION_MINUTES) * 100)
 
   return (
@@ -150,6 +151,14 @@ export function Today() {
             </button>
           </div>
         )}
+        <a className="quest-row" href="#/play/daily">
+          <Icon name="chest" size={22} />
+          <span>
+            <strong>{dailyDone ? 'Daily Quest done' : 'Daily Quest'}</strong>
+            <span className="muted small">{dailyDone ? 'A new one arrives tomorrow.' : 'Three quick rounds, about 3 minutes. Win gems.'}</span>
+          </span>
+          <Icon name="arrowRight" />
+        </a>
         {projectNext && (
           <a className="quest-row" href="#/project">
             <Icon name="hammer" size={22} />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SESSION_MINUTES, useGame } from '../game/GameContext'
 import { dueReviews, levelFor, liveStreak, titleFor, xpForLevel } from '../game/progress'
 import { Icon } from './Icon'
@@ -64,9 +64,20 @@ export function Header({ route }: { route: string }) {
   const due = dueReviews(p).length
   const section = route.split('/')[1] ?? ''
 
+  // The bar wraps onto two rows on phones; share its real height so sticky things can sit right below it.
+  const bar = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = bar.current
+    if (!el) return
+    const watch = new ResizeObserver(() => document.documentElement.style.setProperty('--bar-now', `${el.offsetHeight}px`))
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+
   const tabs: [string, string, boolean][] = [
     ['#/', 'Home', section === ''],
     ['#/map', 'Learn', ['map', 'tree', 'project', 'realm', 'lesson'].includes(section)],
+    ['#/play', 'Play', section === 'play'],
     ['#/review', 'Review', section === 'review'],
     ['#/explain', 'Explain', section === 'explain'],
     ['#/roadmap', 'Roadmap', section === 'roadmap'],
@@ -74,7 +85,7 @@ export function Header({ route }: { route: string }) {
   ]
 
   return (
-    <header className="topbar">
+    <header className="topbar" ref={bar}>
       <a className="wordmark" href="#/">
         Code<span>Quest</span>
       </a>

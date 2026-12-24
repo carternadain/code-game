@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Arcade } from './arcade/Arcade'
 import { ExplainPage } from './components/ExplainPage'
 import { Header } from './components/Header'
 import { LessonPlayer } from './components/LessonPlayer'
@@ -67,6 +68,7 @@ function Router({ route }: { route: string }) {
   if (section === 'map') return <WorldMap />
   if (section === 'tree') return <SkillTree />
   if (section === 'project') return <ProjectPage />
+  if (section === 'play') return <Arcade key={id ?? ''} game={id} />
   if (section === 'review') return <Review />
   if (section === 'explain') return <ExplainPage />
   if (section === 'profile') return <Profile />
