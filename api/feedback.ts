@@ -52,7 +52,7 @@ export async function POST(request: Request): Promise<Response> {
   const client = new Anthropic()
   try {
     const response = await client.beta.messages.create({
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       max_tokens: 4000,
       // Grading a short paragraph is a simple job: low effort keeps it fast and cheap.
       output_config: { effort: 'low', format: { type: 'json_schema', schema: FEEDBACK_SCHEMA } },
@@ -73,6 +73,8 @@ export async function POST(request: Request): Promise<Response> {
     if (response.stop_reason === 'refusal') {
       return Response.json({ error: "Claude couldn't grade this one. Try rephrasing your explanation." }, { status: 422 })
     }
+    // The answer never matched the schema: throw it away, a retry can work.
+    if (response.stop_reason !== 'end_turn') return Response.json({ error: 'No feedback came back. Try again.' }, { status: 502 })
     const text = response.content.find((b) => b.type === 'text')
     if (!text || text.type !== 'text') return Response.json({ error: 'No feedback came back. Try again.' }, { status: 502 })
     return Response.json(JSON.parse(text.text))

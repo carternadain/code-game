@@ -2,7 +2,7 @@
 
 A game for learning to code. Like Codecademy, freeCodeCamp and Scrimba, but built around **XP, streaks, boss fights, animated visuals and real code that actually runs**.
 
-It's designed for **20–30 minutes a day**, taking you from noob to job-ready over **3–9 months**. It covers JavaScript, TypeScript, async code and HTTP APIs, React, how computers really work, the terminal, testing, Python, SQL, Alembic migrations, data structures and algorithms, servers, system design, AWS, and AI engineering (RAG, embeddings, agents).
+It's designed for **20–30 minutes a day**, taking you from noob to job-ready over **3–9 months**. It covers JavaScript, TypeScript, async code and HTTP APIs, React, how computers really work, the terminal, testing, Python, SQL, Alembic migrations, data structures and algorithms, servers, software and system design, UI/UX, AWS, building with AI tools (specs, context, reviewing AI code), and AI engineering (RAG, agents, MCP, evals, guardrails).
 
 > Built for someone who started as a junior dev, leaned on AI from day one, and now wants to *actually understand* what's going on. The rule is simple: **no AI in the arena.**
 
@@ -32,8 +32,8 @@ Every lesson mixes a few kinds of steps:
 | --- | --- |
 | JavaScript | In a Web Worker with a 3-second timeout, so an infinite loop can't freeze the tab. `fetch` lessons talk to a pretend server, so they work offline |
 | TypeScript | The **real TypeScript compiler** checks types first. Type errors block the run, just like CI |
-| React + TSX | Renders live in a sandboxed preview. Tests click buttons and type into inputs |
-| Python | Real CPython via [Pyodide](https://pyodide.org) (WebAssembly). Downloads about 10 MB the first time. `sqlite3` loads on first import |
+| React + TSX | React 19, rendered live in a sandboxed preview (after upgrading React, run `npm run vendor`). Tests click buttons and type into inputs |
+| Python | Real CPython via [Pyodide](https://pyodide.org) (WebAssembly). Downloads about 10 MB the first time |
 | SQL | Real SQLite via [sql.js](https://sql.js.org). Each run gets a fresh database |
 
 ### Game mechanics

@@ -38,6 +38,8 @@ let maybe: string | null = null   // a union: one OR the other
 \`\`\`
 TypeScript also **infers** types: \`let hp = 100\` is already \`number\`. Annotate function parameters and return types; let inference do the rest.
 
+> TypeScript 7 (July 2026) is the same language with a rebuilt compiler, roughly 10 times faster. **Strict** checking is now on by default, which is what you want, especially when AI writes some of the code.
+
 > In these challenges, the **Compile & Run** button runs the real TypeScript checker first. Any type error = nothing runs.
 `,
         },

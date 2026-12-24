@@ -283,7 +283,6 @@ You'll need two JOINs, a WHERE, GROUP BY, ORDER BY and LIMIT. This is a very rea
     },
   ],
   comingSoon: [
-    'INSERT, UPDATE, DELETE (and forgetting WHERE 😱)',
     'Transactions & ACID',
     'Subqueries & CTEs (WITH)',
     'Window functions: RANK, ROW_NUMBER, running totals',

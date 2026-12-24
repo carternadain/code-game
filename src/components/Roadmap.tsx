@@ -7,8 +7,8 @@ const PHASES = [
   {
     months: 'Month 1',
     title: 'Foundations: think like the computer',
-    realms: ['start', 'js', 'cs', 'git', 'term'],
-    goal: 'Write small JS functions from a blank file with no AI. Explain the call stack and references out loud.',
+    realms: ['start', 'js', 'cs', 'git', 'aicode', 'term'],
+    goal: 'Write small JS functions from a blank file with no AI. Give an AI a clear spec, and catch its mistakes with examples.',
     project: 'Guild Tracker part 1 (plain JS), plus a command-line quiz game in Node.',
   },
   {
@@ -20,9 +20,9 @@ const PHASES = [
   },
   {
     months: 'Month 3',
-    title: 'React for real + debugging',
-    realms: ['react', 'debug'],
-    goal: 'Build a small React + TS app from `npm create vite` without copying tutorials. Debug with DevTools.',
+    title: 'React, UI/UX & debugging',
+    realms: ['react', 'uiux', 'debug'],
+    goal: 'Build a small React + TS app from `npm create vite` without copying tutorials. Review a screen and name exactly what to fix.',
     project: 'Guild Tracker part 5: the React screen. Then a habit tracker in React + TypeScript on your own.',
   },
   {
@@ -41,9 +41,9 @@ const PHASES = [
   },
   {
     months: 'Month 6',
-    title: 'Servers, HTTP & security',
-    realms: ['dsa', 'servers', 'security'],
-    goal: 'Explain what happens when you type a URL. Build an authenticated API with proper status codes.',
+    title: 'Software design, servers & security',
+    realms: ['dsa', 'software', 'servers', 'security'],
+    goal: 'Design a feature on one page: the data, two options and the trade-offs. Build an authenticated API with proper status codes.',
     project: 'Mini project: connect your React app to your FastAPI backend with login.',
   },
   {
@@ -64,7 +64,7 @@ const PHASES = [
     months: 'Month 9',
     title: 'AI engineering',
     realms: ['ai'],
-    goal: 'Build a RAG feature and an agent loop. Measure them with a small eval set.',
+    goal: 'Build a RAG feature, an agent loop and an MCP server. Measure them with evals and keep them safe with guardrails.',
     project: 'Capstone part 3: add an AI study-buddy to your app — RAG over your own notes, with citations.',
   },
 ]
@@ -77,8 +77,8 @@ export function Roadmap() {
         <p className="eyebrow">Roadmap</p>
         <h1>Noob to job-ready in 9 months</h1>
         <p className="muted measure">
-          At 20–30 minutes a day. Go faster if you can do more; the order matters more than the speed. Each month ends with a small project you build{' '}
-          <strong>without AI writing the code</strong>. That's where it sticks.
+          At 20–30 minutes a day. Go faster if you can do more; the order matters more than the speed. Each month ends with a small project. Build the core{' '}
+          <strong>yourself first</strong>, then direct an AI to extend it and review what it gives you.
         </p>
       </div>
       <ol className="timeline">

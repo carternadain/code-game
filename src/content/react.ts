@@ -311,7 +311,7 @@ test('toggles back', async () => { await click($$('li')[0]); expect(text('#left'
   ],
   comingSoon: [
     'Custom hooks: extract & reuse logic',
-    'Fetching data (loading/error states, React Query)',
+    'React Query: caching server data',
     'Context: avoiding prop drilling',
     'useReducer for complex state',
     'Performance: memo, useMemo, useCallback (and when NOT to)',

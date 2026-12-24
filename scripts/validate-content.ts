@@ -15,7 +15,7 @@ import vm from 'node:vm'
 import initSqlJs from 'sql.js'
 import { transform } from 'sucrase'
 import { ALL_LESSONS } from '../src/content'
-import { checkpointNames } from '../src/engine/checkpoints'
+import { checkpointNames, splitPythonTests } from '../src/engine/checkpoints'
 import { HARNESS } from '../src/engine/harness'
 import type { CodeStep } from '../src/types'
 
@@ -56,7 +56,9 @@ async function runJs(code: string, tests: string, ts: boolean, setup = ''): Prom
 const dir = mkdtempSync(join(tmpdir(), 'cq-'))
 function runPython(code: string, tests: string): Outcome {
   const file = join(dir, 'check.py')
-  writeFileSync(file, code + '\n\n' + tests.replace(/^# test:.*$/gm, '') + '\n')
+  // Split into checks exactly the way the app does, so a check the app can't run fails here too.
+  const checks = JSON.stringify(splitPythonTests(tests).map(([, src]) => src))
+  writeFileSync(file, `${code}\n\nimport json as __json\nfor __src in __json.loads(${JSON.stringify(checks)}):\n    exec(__src, globals())\n`)
   try {
     execFileSync('python3', ['-I', file], { stdio: 'pipe', timeout: 8000 })
     return { ok: true, detail: '' }

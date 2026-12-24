@@ -33,7 +33,8 @@ Text is chopped into **tokens** — common words or word pieces (~4 characters o
 - **Context window** — the model only "sees" the tokens in the current request (system prompt + conversation + documents). No memory between API calls unless you send it again.
 - **Knowledge cutoff** — it doesn't know what happened after training. Give it fresh data in the prompt (→ RAG).
 - **Hallucination** — it generates *plausible* text. Without grounding, plausible ≠ true.
-- **Temperature** — randomness in picking tokens. Low = focused and repeatable; high = more varied.
+- **Varied answers** — ask twice, get two wordings. You may read about a **temperature** setting for this; many newer models have dropped it. Steer with clear instructions and examples instead.
+- **Thinking** — newer models can work through a problem privately before answering. More effort is slower and costs more, so save it for hard problems.
 - **Stateless API** — every request includes the whole conversation so far.
 `,
         },
@@ -41,7 +42,7 @@ Text is chopped into **tokens** — common words or word pieces (~4 characters o
           kind: 'quiz',
           prompt: "You ask a model about your company's internal refund policy. It answers confidently — and wrongly. Why?",
           options: [
-            'The temperature was too low',
+            'The question was too short',
             'It never saw that document; it generated a plausible-sounding answer',
             'The API is broken',
             'It needs a bigger context window',
@@ -62,16 +63,18 @@ import Anthropic from '@anthropic-ai/sdk'
 const client = new Anthropic()          // reads ANTHROPIC_API_KEY from env
 
 const msg = await client.messages.create({
-  model: 'claude-sonnet-5-5',
-  max_tokens: 1024,
+  model: 'claude-opus-5-6',
+  max_tokens: 16000,
   system: 'You are a patient coding tutor. Never give full solutions.',
   messages: [{ role: 'user', content: 'Why is my useEffect running twice?' }],
 })
-console.log(msg.content[0].text)
+// The reply is a list of blocks (thinking, text, tool calls), so pick out the text
+for (const block of msg.content) if (block.type === 'text') console.log(block.text)
 \`\`\`
 - **system** — standing instructions (persona, rules, format)
 - **messages** — the conversation, alternating \`user\` / \`assistant\`
 - **max_tokens** — cap on the response length
+- **model** — names change every few months, so keep it in one setting and check the provider's docs
 
 Never call the API directly from the browser with your key — put it behind your own server.
 `,
@@ -210,7 +213,7 @@ test('prompt format', () => expect(buildPrompt('Refund window?', ['Refunds withi
           options: [
             'Switch to a bigger LLM',
             'Improve retrieval: chunking, hybrid search, reranking — and measure it with an eval set',
-            'Raise the temperature',
+            'Ask the question twice',
             'Make the system prompt longer',
           ],
           answer: 1,
@@ -357,14 +360,9 @@ test('words in every doc score 0', () => expect(search([{ id: 'a', text: 'x y' }
     },
   ],
   comingSoon: [
-    'Prompt engineering that actually works',
-    'Structured outputs & JSON schemas',
-    'Streaming responses into a React UI',
     'Build a real RAG app with pgvector',
-    'Evals: measuring LLM apps like you measure code',
-    'Build an MCP server',
     'Fine-tuning vs RAG vs prompting',
-    'AI safety: prompt injection & guardrails',
-    'Using AI as a learning partner (not a crutch)',
+    'Agents that work together',
+    'Keeping AI costs down: caching and smaller models',
   ],
 }

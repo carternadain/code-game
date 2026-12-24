@@ -217,7 +217,8 @@ export function Today() {
         <h3>House rules</h3>
         <ul>
           <li>
-            <strong>No AI in the arena.</strong> Ask Claude to explain a concept after you've tried. Never ask it to write the challenge.
+            <strong>No AI in the arena.</strong> Ask Claude to explain a concept after you've tried. Never ask it to write the challenge. Save that for your own
+            projects.
           </li>
           <li>
             <strong>Type it, don't paste it.</strong> If you reveal a solution, reset and retype it from memory.

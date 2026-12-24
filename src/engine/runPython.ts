@@ -1,6 +1,7 @@
 import type { RunResult, TestResult } from '../types'
+import { splitPythonTests } from './checkpoints'
 
-const PYODIDE = 'https://cdn.jsdelivr.net/npm/pyodide@0.27.7/'
+const PYODIDE = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/'
 const TIMEOUT_MS = 8000
 
 /**
@@ -8,7 +9,7 @@ const TIMEOUT_MS = 8000
  * The first load downloads ~10MB, so we keep the worker alive between runs.
  */
 const WORKER_SRC = `
-importScripts('${PYODIDE}pyodide.js');
+import { loadPyodide } from '${PYODIDE}pyodide.mjs';
 const ready = loadPyodide({ indexURL: '${PYODIDE}' });
 ready.then(() => self.postMessage({ type: 'ready' }), (e) => self.postMessage({ type: 'load-error', error: String(e) }));
 
@@ -51,7 +52,7 @@ let ready: Promise<void> | null = null
 function boot() {
   if (worker && ready) return { worker, ready }
   const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }))
-  const w = new Worker(url)
+  const w = new Worker(url, { type: 'module' }) // newer Pyodide only loads in module workers
   worker = w
   ready = new Promise<void>((resolve, reject) => {
     const onMsg = (e: MessageEvent) => {
@@ -60,6 +61,8 @@ function boot() {
       if (e.data?.type === 'ready' || e.data?.type === 'load-error') w.removeEventListener('message', onMsg)
     }
     w.addEventListener('message', onMsg)
+    // The script itself couldn't load (offline, blocked, or an old browser): say so instead of waiting forever.
+    w.addEventListener('error', (e) => reject(new Error(e.message || 'the download failed')))
   })
   return { worker: w, ready }
 }
@@ -67,19 +70,6 @@ function boot() {
 /** Start downloading Python in the background (call when a Python lesson opens). */
 export function warmUpPython() {
   boot().ready.catch(() => {})
-}
-
-/** Splits tests on `# test: name` lines so each check gets its own ✔/✘. */
-function splitTests(tests: string): [string, string][] {
-  if (!tests.trim()) return []
-  if (!tests.includes('# test:')) return [['checks pass', tests]]
-  return tests
-    .split(/^# test:/m)
-    .filter((c) => c.trim())
-    .map((c) => {
-      const nl = c.indexOf('\n')
-      return [c.slice(0, nl).trim(), c.slice(nl + 1)]
-    })
 }
 
 export async function runPython(code: string, tests: string): Promise<RunResult> {
@@ -111,6 +101,6 @@ export async function runPython(code: string, tests: string): Promise<RunResult>
       })
     }, TIMEOUT_MS)
     w.addEventListener('message', onMsg)
-    w.postMessage({ id, code, chunks: splitTests(tests) })
+    w.postMessage({ id, code, chunks: splitPythonTests(tests) })
   })
 }

@@ -304,10 +304,7 @@ test('picks the shorter route', () => expect(shortestPath(['S...', '.##.', '...E
     },
   ],
   comingSoon: [
-    'Linked lists',
-    'Sorting: merge sort & quicksort',
     'Heaps & priority queues',
-    'Depth-first search & cycle detection',
     'Dynamic programming',
     'Two pointers & sliding window',
     'Tries (how autocomplete works)',

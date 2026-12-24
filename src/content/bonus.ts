@@ -185,8 +185,10 @@ ORMs (SQLAlchemy, Prisma) do this for you — until you build raw SQL strings by
 ## XSS (Cross-Site Scripting)
 If you put user content into a page as HTML, a "comment" like \`<img src=x onerror="steal(document.cookie)">\` runs in every visitor's browser. React escapes text by default — \`dangerouslySetInnerHTML\` is named that way for a reason.
 
-## Also on the list (OWASP Top 10)
-Broken access control (can user 7 fetch \`/api/invoices/8\`?), secrets in code, outdated dependencies, missing rate limits.
+## Top of the OWASP Top 10 (2025 edition)
+1. **Broken access control**: can user 7 fetch \`/api/invoices/8\`?
+2. **Security misconfiguration**: default passwords, a storage bucket left public
+3. **Software supply chain failures**: a package you install, or your build system, turns out to be the way in
 `,
         },
         {

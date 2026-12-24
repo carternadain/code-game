@@ -271,10 +271,8 @@ test('round trips', () => { for (const n of [1, 999, 123456789, 2 ** 40]) expect
   comingSoon: [
     'Consistent hashing',
     'CDNs & edge computing',
-    'Design a news feed (fan-out on write vs read)',
     'Design a chat app (WebSockets at scale)',
     'Microservices vs monolith (and the modular monolith)',
     'Observability: logs, metrics, traces',
-    'Back-of-the-envelope estimation drills',
   ],
 }

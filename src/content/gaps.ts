@@ -1273,6 +1273,7 @@ npm install --save-dev vite
 - \`npm install\` downloads the packages listed in \`package.json\` into \`node_modules\`.
 - \`npm run dev\` runs the \`"dev"\` line from the \`"scripts"\` section of \`package.json\` (for example \`"dev": "vite"\`).
 - \`pip install requests\` is the same idea for Python. A **virtualenv** is a private folder of packages for one project, so projects don't fight over versions.
+- \`uv\` is a newer, much faster tool that does both jobs: \`uv add requests\` installs the package and looks after the virtualenv for you.
 
 ## PATH
 \`PATH\` is a list of folders. When you type \`node\`, the shell looks in each folder, in order, for a program called \`node\`. Not found anywhere? \`command not found\`.

@@ -1,5 +1,7 @@
 import type { Lesson, QuizStep, Realm, VisualStep } from '../types'
 import { ai } from './ai'
+import { aiCoding } from './aiCoding'
+import { designExtras, evals, mcpAndGuardrails, reactNow, structuredAndStreaming } from './aiLab'
 import { algorithms } from './algorithms'
 import { aws } from './aws'
 import { debugging, devops, git, security } from './bonus'
@@ -14,10 +16,12 @@ import { PREREQS } from './graph'
 import { python } from './python'
 import { react } from './react'
 import { servers } from './servers'
+import { softwareDesign } from './softwareDesign'
 import { sql } from './sql'
 import { systemDesign } from './systemDesign'
 import { thinking } from './thinking'
 import { typescript } from './typescript'
+import { uiux } from './uiux'
 import { reactData, web } from './web'
 import {
   alembicVisual,
@@ -68,11 +72,15 @@ insertAfter(sql, 'sql-1', sqlWrites.slice(0, 1))
 insertAfter(sql, 'sql-4', sqlWrites.slice(1))
 if (pythonSql.length && !migrations.lessons.includes(pythonSql[0])) migrations.lessons.unshift(...pythonSql)
 insertAfter(debugging, 'debug-1', testing)
-insertAfter(react, 'react-4', reactData)
+insertAfter(react, 'react-4', [...reactData, ...reactNow])
 insertAfter(algorithms, 'dsa-3', [...linkedLists, ...sorting])
 insertAfter(algorithms, 'dsa-5', graphs)
 insertBeforeBoss(algorithms, remixDsa)
 insertBeforeBoss(web, remixWeb)
+insertBeforeBoss(systemDesign, designExtras)
+insertAfter(ai, 'ai-1', structuredAndStreaming)
+insertAfter(ai, 'ai-3', evals)
+insertAfter(ai, 'ai-4', mcpAndGuardrails)
 
 /** Realms in suggested order. Everything is open — this order is a recommendation, not a lock. */
 export const REALMS: Realm[] = [
@@ -81,15 +89,18 @@ export const REALMS: Realm[] = [
   thinking,
   csFundamentals,
   git,
+  aiCoding,
   terminal,
   typescript,
   web,
   react,
+  uiux,
   debugging,
   python,
   sql,
   migrations,
   algorithms,
+  softwareDesign,
   servers,
   security,
   devops,

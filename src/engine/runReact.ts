@@ -5,8 +5,7 @@ import { stripTypes } from './runJs'
 const TIMEOUT_MS = 5000
 // Bundled with the app (public/vendor) so previews work offline. The iframe has no origin, so use absolute URLs.
 const vendor = (file: string) => new URL(`${import.meta.env.BASE_URL}vendor/${file}`, window.location.href).href
-const REACT = vendor('react.development.js')
-const REACT_DOM = vendor('react-dom.development.js')
+const REACT = vendor('react.js')
 
 /**
  * Renders the learner's `App` component inside a sandboxed iframe (its own document,
@@ -35,7 +34,6 @@ export function runReact(userCode: string, tests: string, iframe: HTMLIFrameElem
   button { font: inherit; padding: 4px 10px; cursor: pointer; }
 </style>
 <script src="${REACT}"></script>
-<script src="${REACT_DOM}"></script>
 </head><body><div id="root"></div>
 <script>
 ${HARNESS}
@@ -70,7 +68,8 @@ document.addEventListener('submit', (e) => {
     if (!window.React) throw new Error('Could not load React for the preview');
     // Your code gets its own scope so its variable names can't clash with the test helpers.
     const __App = (() => {
-      const { useState, useEffect, useRef, useMemo, useReducer, useCallback, useContext, createContext, Fragment } = React;
+      const { useState, useEffect, useRef, useMemo, useReducer, useCallback, useContext, createContext, useActionState, useOptimistic, useTransition, useId, use, Fragment } = React;
+      const { useFormStatus } = ReactDOM;
 ${setup}
 ;
 ${compiled}
